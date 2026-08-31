@@ -8,9 +8,13 @@ branding:
 
 inputs:
   scan-mode:
-    description: 'Scan mode: pr (check PR branch against all others) or full (check all branch pairs)'
+    description: 'Scan mode: pr (check PR branch against all others), full (check all branch pairs), or siblings (check specific branches against each other)'
     required: false
     default: 'pr'
+  branches:
+    description: 'Comma-separated branch names for siblings mode. Required when scan-mode is siblings.'
+    required: false
+    default: ''
   format:
     description: 'Output format: markdown, text, or json'
     required: false
@@ -23,12 +27,24 @@ inputs:
     description: 'audit (default) posts the report but always passes. enforce blocks merge on conflicts.'
     required: false
     default: 'audit'
+  api-key:
+    description: 'Rosentic API key for dashboard telemetry. Get one at https://api.rosentic.com/settings'
+    required: false
+    default: ''
+  active-only:
+    description: 'Only scan branches with open PRs (live siblings). Keeps signal from drowning in abandoned-branch noise. Set to false for full repo-wide debt sweeps.'
+    required: false
+    default: 'true'
 
 runs:
   using: 'docker'
-  image: 'docker://ghcr.io/rosentic/rosentic-engine:latest'
+  # Pinned to an immutable digest (was :latest). Bump this on each engine release.
+  image: 'docker://ghcr.io/rosentic/rosentic-engine@sha256:dbe2994600d09c05a6e0ff90717be5b6dead4e2cdf4e00835b86953deb826d63'
   env:
     SCAN_MODE: ${{ inputs.scan-mode }}
+    ROSENTIC_BRANCHES: ${{ inputs.branches }}
     FORMAT: ${{ inputs.format }}
     STALE_DAYS: ${{ inputs.stale-days }}
     ROSENTIC_MODE: ${{ inputs.mode }}
+    ROSENTIC_API_KEY: ${{ inputs.api-key }}
+    ACTIVE_ONLY: ${{ inputs.active-only }}
