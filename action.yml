@@ -24,7 +24,7 @@ inputs:
     required: false
     default: '30'
   mode:
-    description: 'audit (default) posts the report but always passes. enforce blocks merge on conflicts.'
+    description: 'Fallback used only when the Rosentic policy service cannot be reached. audit (default): breaking (UNSAFE) findings fail the check and warnings pass. enforce: warnings fail too, and the check fails closed even with no findings unless ROSENTIC_POLICY_OFFLINE=open. When the service answers, the served policy decides and this input is ignored: with no policy configured, breaking findings fail the check and warnings pass; an advisory policy never fails it; a blocking policy fails it at its threshold.'
     required: false
     default: 'audit'
   api-key:
@@ -39,7 +39,7 @@ inputs:
 runs:
   using: 'docker'
   # Pinned to an immutable digest (was :latest). Bump this on each engine release.
-  image: 'docker://ghcr.io/rosentic/rosentic-engine@sha256:dbe2994600d09c05a6e0ff90717be5b6dead4e2cdf4e00835b86953deb826d63'
+  image: 'docker://ghcr.io/rosentic/rosentic-engine@sha256:43ab7be165e21e7818e57b0f6ead28bbc33cf874784994c6bac4fc6776df5b92'
   env:
     SCAN_MODE: ${{ inputs.scan-mode }}
     ROSENTIC_BRANCHES: ${{ inputs.branches }}
@@ -48,3 +48,7 @@ runs:
     ROSENTIC_MODE: ${{ inputs.mode }}
     ROSENTIC_API_KEY: ${{ inputs.api-key }}
     ACTIVE_ONLY: ${{ inputs.active-only }}
+    # Receipt identity (Required-Check Contract s17): the immutable digest of
+    # the image line above, updated together at every repin so each verdict
+    # names the exact executable that produced it.
+    ROSENTIC_ENGINE_DIGEST: 'sha256:43ab7be165e21e7818e57b0f6ead28bbc33cf874784994c6bac4fc6776df5b92'
